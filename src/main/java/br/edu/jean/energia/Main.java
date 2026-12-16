@@ -1,5 +1,7 @@
-// Desenvolvido pelo professor Jean Palmeira.
-public class Main {
+package br.edu.jean.energia;
+
+/** Desenvolvido pelo professor Jean Palmeira. */
+public final class Main {
     record Rota(int origem, int destino, int capacidade, int custo) {}
     static final class Aresta {
         final int destino, reversa, custo;
@@ -46,9 +48,38 @@ public class Main {
         return total;
     }
     public static void main(String[] args) {
+        if (args.length == 1 && args[0].equals("--estudo")) { estudo(); return; }
+        if (args.length != 0) throw new IllegalArgumentException("Use --estudo ou execute sem argumentos");
         long resultado=custo(4,new Rota[]{new Rota(0,1,3,2),new Rota(0,2,5,5),
             new Rota(1,3,3,1),new Rota(2,3,5,1)},5);
         if(resultado!=21) throw new AssertionError(resultado);
         System.out.println("Custo mínimo: "+resultado);
+    }
+
+    static Rota[] rede(int solar, int precoReserva) {
+        return new Rota[]{new Rota(0,1,solar,2),new Rota(0,2,6,precoReserva),
+            new Rota(1,3,solar,1),new Rota(2,3,6,1)};
+    }
+    static long custoEnumerado(int demanda, int solar, int precoReserva) {
+        long menor = Long.MAX_VALUE;
+        // A enumeração independente serve como oráculo para esta topologia de duas fontes.
+        for (int despachoSolar = 0; despachoSolar <= solar; despachoSolar++) {
+            int reserva = demanda - despachoSolar;
+            if (reserva >= 0 && reserva <= 6)
+                menor = Math.min(menor, 3L * despachoSolar + (precoReserva + 1L) * reserva);
+        }
+        return menor;
+    }
+    static void estudo() {
+        System.out.println("solar,preco_reserva,demanda,custo,custo_marginal_discreto");
+        for (int solar : new int[]{0, 2, 5}) for (int preco : new int[]{1, 5, 11}) {
+            long anterior = 0;
+            for (int demanda=1; demanda<=solar+6; demanda++) {
+                long atual = custo(4,rede(solar,preco),demanda);
+                if (atual != custoEnumerado(demanda,solar,preco)) throw new AssertionError("Solução subótima");
+                System.out.printf("%d,%d,%d,%d,%d%n",solar,preco,demanda,atual,atual-anterior);
+                anterior=atual;
+            }
+        }
     }
 }
