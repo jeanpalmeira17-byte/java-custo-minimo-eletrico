@@ -4,18 +4,12 @@ Caminhos aumentantes de custo mínimo atendem uma demanda com fontes e rotas lim
 
 ## Execução
 
-Java 17 ou superior:
+Use Java 17 ou superior.
 
 ```sh
 java Main.java
 ```
 
-R com funções da biblioteca padrão:
-
-```sh
-Rscript analise.R
-```
-
-Ambos usam dados sintéticos e incluem verificações do cenário de exemplo.
+O programa executa um cenário sintético e verifica o resultado antes de exibi-lo. Os modelos são didáticos.
 
 <!-- Desenvolvido pelo professor Jean Palmeira. -->
